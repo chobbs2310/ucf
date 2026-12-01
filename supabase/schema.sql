@@ -173,3 +173,11 @@ do $$ declare t text; begin
     end;
   end loop;
 end $$;
+
+-- ---------- API role privileges ----------
+-- Newer Supabase projects don't grant table access to the API roles automatically.
+-- Row level security above still decides which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+grant insert, update, delete on all tables in schema public to authenticated;
+grant execute on function public.is_staff(), public.is_admin(), public.demo_open() to anon, authenticated;
