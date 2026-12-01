@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { GN, GRPS, matches, need, type Grp } from '@/lib/model';
+import { GN, ROSTER_GRPS, matches, need, type RosterGrp } from '@/lib/model';
 import { needsPdf } from '@/lib/exports';
 import { Grade, LevelChip, Meter, levelColor } from './ui';
 import { RiskToggle } from './Roster';
@@ -9,8 +9,8 @@ import { RiskToggle } from './Roster';
 export default function Needs() {
   const st = useStore();
   const { players, prospects, settings, riskMode } = st;
-  const ns = useMemo(() => GRPS.map(g => need(g, players, prospects, settings, riskMode)).sort((a, b) => b.score - a.score), [players, prospects, settings, riskMode]);
-  const [sel, setSel] = useState<Grp | null>(null);
+  const ns = useMemo(() => ROSTER_GRPS.map(g => need(g, players, prospects, settings, riskMode)).sort((a, b) => b.score - a.score), [players, prospects, settings, riskMode]);
+  const [sel, setSel] = useState<RosterGrp | null>(null);
   const g = sel || ns[0].g;
   const n = ns.find(x => x.g === g)!;
   const ms = matches(g, players, prospects, settings, riskMode);

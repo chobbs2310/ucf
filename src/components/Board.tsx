@@ -11,7 +11,7 @@ export default function Board() {
   const [q, setQ] = useState('');
   const all = st.prospects;
   const list = all
-    .filter(p => (grp === 'All' || p.grp === grp) && (src === 'All' || p.src === src) && (!q || `${p.name} ${p.school} ${p.home}`.toLowerCase().includes(q.toLowerCase())))
+    .filter(p => (grp === 'All' || p.grp === grp || (p.grp === 'ATH' && p.proj_grp === grp)) && (src === 'All' || p.src === src) && (!q || `${p.name} ${p.school} ${p.home}`.toLowerCase().includes(q.toLowerCase())))
     .map(p => ({ p, c: composite(p, st.settings) }))
     .sort((a, b) => (b.c ?? -1) - (a.c ?? -1) || a.p.name.localeCompare(b.p.name));
 
@@ -38,7 +38,7 @@ export default function Board() {
             {list.map(({ p }) => (
               <tr key={p.id} className="click" tabIndex={0} onClick={() => st.openProspect(p.id)} onKeyDown={e => { if (e.key === 'Enter') st.openProspect(p.id); }}>
                 <td><b>{p.name}</b><br /><span className="note">{p.ht || '?'}, {p.wt ?? '?'} lb{p.verified ? ' ✓' : ''} · {p.home}</span></td>
-                <td>{p.grp}{p.listed && p.listed !== p.grp ? <span className="note"> {p.listed}</span> : null}</td>
+                <td>{p.grp}{p.grp === 'ATH' && p.proj_grp ? ` → ${p.proj_grp}` : ''}{p.listed && p.listed !== p.grp ? <span className="note"> {p.listed}</span> : null}</td>
                 <td>{p.src === 'HS' ? p.school : `${p.src}, ${p.school}`}</td>
                 <td>{p.stage}</td>
                 <td>{p.projection || '—'}</td>

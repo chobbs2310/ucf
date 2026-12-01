@@ -1,5 +1,5 @@
 'use client';
-import { CATS, GN, GRPS, INCOMING, composite, fmtDate, isLeaving, matches, need, today, weights, type Player, type Prospect, type Settings } from './model';
+import { CATS, GN, ROSTER_GRPS, INCOMING, composite, fmtDate, isLeaving, matches, need, today, weights, type Player, type Prospect, type Settings } from './model';
 
 export function download(filename: string, data: Blob | string, type = 'text/csv') {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
@@ -46,7 +46,7 @@ export function prospectPdf(p: Prospect, s: Settings | null) {
 }
 
 export function needsPdf(players: Player[], prospects: Prospect[], s: Settings | null, risk: boolean) {
-  const ns = GRPS.map(g => need(g, players, prospects, s, risk)).sort((a, b) => b.score - a.score);
+  const ns = ROSTER_GRPS.map(g => need(g, players, prospects, s, risk)).sort((a, b) => b.score - a.score);
   const crit = ns.filter(n => n.lvl === 'Critical');
   const next = (s?.season || 2026) + 1;
   return pdf(`${next}_roster_needs.pdf`, `${next} Roster Needs Assessment`, `${s?.team_name || ''} · prepared with TwoDeep · ${fmtDate(today())}`, [

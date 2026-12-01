@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { CATS, GRPS, STAGES, blankProspect, composite, gradedCount, weights, type Grp, type Prospect } from '@/lib/model';
+import { CATS, GN, GRPS, ROSTER_GRPS, STAGES, blankProspect, composite, gradedCount, weights, type Grp, type Prospect } from '@/lib/model';
 import { prospectPdf } from '@/lib/exports';
 import { Fig, Radar, confClass } from './ui';
 
@@ -50,7 +50,7 @@ export default function ProspectSheet() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'start' }}>
           <div>
             <h2>{d.name || 'New prospect'}</h2>
-            <div className="note">{d.grp} · {d.src === 'HS' ? d.school || 'High school' : `${d.src}${d.school ? ', ' + d.school : ''}`}{d.source ? ` · facts: ${d.source}` : ''}</div>
+            <div className="note">{d.grp}{d.grp === 'ATH' && d.proj_grp ? ` → ${d.proj_grp}` : ''} · {d.src === 'HS' ? d.school || 'High school' : `${d.src}${d.school ? ', ' + d.school : ''}`}{d.source ? ` · facts: ${d.source}` : ''}</div>
           </div>
           <button onClick={close} aria-label="Close">✕</button>
         </div>
@@ -79,6 +79,13 @@ export default function ProspectSheet() {
           <label className="f">Position group
             <select value={d.grp} disabled={ro} onChange={e => set('grp', e.target.value as Grp)}>{GRPS.map(g => <option key={g}>{g}</option>)}</select>
           </label>
+          {d.grp === 'ATH' && (
+            <label className="f">Projects to
+              <select value={d.proj_grp} disabled={ro} onChange={e => set('proj_grp', e.target.value as Prospect['proj_grp'])}>
+                <option value="">Undecided</option>{ROSTER_GRPS.map(g => <option key={g} value={g}>{GN[g]}</option>)}
+              </select>
+            </label>
+          )}
           {txt('listed', 'Listed position')}
           <label className="f">Source
             <select value={d.src} disabled={ro} onChange={e => set('src', e.target.value as Prospect['src'])}>

@@ -1,21 +1,25 @@
 // Domain model and personnel analytics. Pure functions: no database or UI code here.
 
-export const GRPS = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'EDGE', 'LB', 'DB', 'ST'] as const;
+/** Groups that make up the roster and carry needs. */
+export const ROSTER_GRPS = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'EDGE', 'LB', 'DB', 'ST'] as const;
+export type RosterGrp = (typeof ROSTER_GRPS)[number];
+/** All groups, including ATH for versatile prospects who project to a roster group. */
+export const GRPS = [...ROSTER_GRPS, 'ATH'] as const;
 export type Grp = (typeof GRPS)[number];
 
 export const GN: Record<Grp, string> = {
   QB: 'Quarterback', RB: 'Running back', WR: 'Wide receiver', TE: 'Tight end', OL: 'Offensive line',
-  DL: 'Defensive tackle', EDGE: 'Edge', LB: 'Linebacker', DB: 'Defensive back', ST: 'Specialists',
+  DL: 'Defensive tackle', EDGE: 'Edge', LB: 'Linebacker', DB: 'Defensive back', ST: 'Specialists', ATH: 'Athlete',
 };
 
 /** Default roster target (players) and starters per group. Editable in Settings. */
-export const DEFAULT_TARGETS: Record<Grp, { n: number; st: number }> = {
+export const DEFAULT_TARGETS: Record<RosterGrp, { n: number; st: number }> = {
   QB: { n: 4, st: 1 }, RB: { n: 5, st: 1 }, WR: { n: 10, st: 3 }, TE: { n: 6, st: 1 }, OL: { n: 17, st: 5 },
   DL: { n: 10, st: 2 }, EDGE: { n: 8, st: 2 }, LB: { n: 9, st: 2 }, DB: { n: 16, st: 5 }, ST: { n: 5, st: 3 },
 };
 
 /** Positional value multipliers used to rank needs. */
-export const PV: Record<Grp, number> = { QB: 1.15, RB: 0.9, WR: 1, TE: 0.9, OL: 1, DL: 1, EDGE: 1.05, LB: 0.95, DB: 1.05, ST: 0.7 };
+export const PV: Record<RosterGrp, number> = { QB: 1.15, RB: 0.9, WR: 1, TE: 0.9, OL: 1, DL: 1, EDGE: 1.05, LB: 0.95, DB: 1.05, ST: 0.7 };
 
 export const CATS = [
   ['ath', 'Athletic traits'], ['pos', 'Position skills'], ['prod', 'Production'],
@@ -31,6 +35,7 @@ export const DEFAULT_W: Partial<Record<Grp, Weights>> = {
   DB: { ath: 25, pos: 25, prod: 10, film: 20, fit: 15, dev: 5 },
   EDGE: { ath: 25, pos: 20, prod: 15, film: 20, fit: 10, dev: 10 },
   ST: { ath: 10, pos: 40, prod: 20, film: 20, fit: 5, dev: 5 },
+  ATH: { ath: 30, pos: 15, prod: 15, film: 20, fit: 10, dev: 10 },
 };
 
 export const STAGES = ['Identified', 'Evaluated', 'Contacted', 'Visit scheduled', 'Offer', 'Committed', 'Signed', 'Enrolled'] as const;
@@ -52,7 +57,7 @@ export type Player = {
 };
 
 export type Prospect = {
-  id: string; name: string; grp: Grp; listed: string; src: 'HS' | 'Portal' | 'JUCO'; cls: string; school: string; home: string;
+  id: string; name: string; grp: Grp; proj_grp: RosterGrp | ''; listed: string; src: 'HS' | 'Portal' | 'JUCO'; cls: string; school: string; home: string;
   ht: string; wt: number | null; verified: boolean; elig: number | null; ext: string; production: string; film: string;
   grades: Partial<Record<Cat, number>>; strengths: string[]; concerns: string[]; missing: string[];
   projection: string; role: string; confidence: string; stage: string; staff_owner: string; next_date: string | null;
@@ -66,16 +71,16 @@ export type Scout = {
 
 export type Settings = {
   id: number; team_name: string; season: number; public_demo: boolean;
-  targets: Partial<Record<Grp, { n: number; st: number }>>; weights: Partial<Record<Grp, Partial<Weights>>>;
+  targets: Partial<Record<RosterGrp, { n: number; st: number }>>; weights: Partial<Record<Grp, Partial<Weights>>>;
 };
 
 export const blankProspect = (grp: Grp = 'QB'): Prospect => ({
-  id: '', name: '', grp, listed: '', src: 'Portal', cls: '', school: '', home: '', ht: '', wt: null, verified: false, elig: null,
+  id: '', name: '', grp, proj_grp: '', listed: '', src: 'Portal', cls: '', school: '', home: '', ht: '', wt: null, verified: false, elig: null,
   ext: '', production: '', film: '', grades: {}, strengths: ['', '', ''], concerns: ['', '', ''], missing: ['', '', ''],
   projection: '', role: '', confidence: '', stage: 'Identified', staff_owner: '', next_date: null, task: '', note: '', source: '',
 });
 
-export const target = (s: Settings | null, g: Grp) => {
+export const target = (s: Settings | null, g: RosterGrp) => {
   const t = s?.targets?.[g];
   return t ? { n: Math.max(1, +t.n || 1), st: Math.max(1, +t.st || 1) } : DEFAULT_TARGETS[g];
 };
@@ -94,12 +99,15 @@ export const isLeaving = (p: Player, riskMode: boolean) =>
   p.elig_left <= 0 || p.status === 'Departed' || p.status === 'In portal' || (riskMode && p.leave_risk);
 
 export type Need = ReturnType<typeof need>;
-export function need(g: Grp, players: Player[], prospects: Prospect[], s: Settings | null, riskMode: boolean) {
+/** True when a prospect plays, or projects to, roster group g (ATH prospects count toward their projected group). */
+export const fitsGroup = (p: Prospect, g: RosterGrp) => p.grp === g || (p.grp === 'ATH' && p.proj_grp === g);
+
+export function need(g: RosterGrp, players: Player[], prospects: Prospect[], s: Settings | null, riskMode: boolean) {
   const T = target(s, g);
   const ps = players.filter(p => p.grp === g);
   const out = ps.filter(p => isLeaving(p, riskMode));
   const ret = ps.length - out.length;
-  const inc = prospects.filter(p => p.grp === g && INCOMING.includes(p.stage));
+  const inc = prospects.filter(p => fitsGroup(p, g) && INCOMING.includes(p.stage));
   const incPortal = inc.filter(p => p.src !== 'HS').length;
   const starters = ps.filter(p => p.depth === 1);
   const hasDepth = starters.length > 0;
@@ -116,9 +124,9 @@ export function need(g: Grp, players: Player[], prospects: Prospect[], s: Settin
 }
 
 export type Match = { p: Prospect; c: number | null; m: number; why: string[] };
-export function matches(g: Grp, players: Player[], prospects: Prospect[], s: Settings | null, riskMode: boolean): Match[] {
+export function matches(g: RosterGrp, players: Player[], prospects: Prospect[], s: Settings | null, riskMode: boolean): Match[] {
   const n = need(g, players, prospects, s, riskMode);
-  const pool = prospects.filter(p => p.grp === g && !INCOMING.includes(p.stage));
+  const pool = prospects.filter(p => fitsGroup(p, g) && !INCOMING.includes(p.stage));
   const list = pool.map(p => {
     const c = composite(p, s), fit = p.grades?.fit || 6;
     const m = (c ?? 40) + (p.src !== 'HS' && n.sGap > 0 ? 8 : 0) + (p.src === 'HS' && n.cGap > 0 ? 4 : 0) + (fit - 7) * 2
@@ -131,6 +139,7 @@ export function matches(g: Grp, players: Player[], prospects: Prospect[], s: Set
     if (x.p.src !== 'HS' && n.sGap > 0) r.push(`Immediate answer: ${n.sGap} starting spot${n.sGap > 1 ? 's' : ''} open${x.p.elig ? `, ${x.p.elig} season${x.p.elig > 1 ? 's' : ''} of eligibility` : ''}`);
     if (x.p.src === 'HS' && n.cGap > 0) r.push(`Rebuilds depth: group projects ${n.proj} of ${n.T.n} target`);
     r.push(x.c != null ? `Composite ${x.c}, #${ranked.indexOf(x) + 1} of ${ranked.length} graded at ${g}` : `Not fully graded (${gradedCount(x.p)}/6). Finish the evaluation to rank`);
+    if (x.p.grp === 'ATH') r.push(`Athlete projecting to ${g}`);
     if (x.p.grades?.fit) r.push(`Scheme fit ${x.p.grades.fit}/10${x.p.confidence ? `; ${x.p.confidence.toLowerCase()} confidence` : ''}`);
     const miss = (x.p.missing || []).filter(Boolean);
     if (miss.length) r.push(`Verify: ${miss.join(', ')}`);

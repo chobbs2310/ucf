@@ -50,6 +50,7 @@ create table if not exists public.prospects (
   id text primary key default gen_random_uuid()::text,
   name text not null,
   grp text not null,
+  proj_grp text default '',
   listed text default '',
   src text not null default 'HS' check (src in ('HS', 'Portal', 'JUCO')),
   cls text default '',
@@ -181,3 +182,7 @@ grant usage on schema public to anon, authenticated;
 grant select on all tables in schema public to anon, authenticated;
 grant insert, update, delete on all tables in schema public to authenticated;
 grant execute on function public.is_staff(), public.is_admin(), public.demo_open() to anon, authenticated;
+
+-- ---------- migrations ----------
+-- ATH prospects project to a roster group.
+alter table public.prospects add column if not exists proj_grp text default '';

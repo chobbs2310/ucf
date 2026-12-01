@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { CATS, GN, GRPS, POS_TO_GRP, STATUSES, composite, parseCsv, slug, target, toCsv, weights, type Grp, type Player } from '@/lib/model';
+import { CATS, GN, GRPS, ROSTER_GRPS, POS_TO_GRP, STATUSES, composite, parseCsv, slug, target, toCsv, weights, type Grp, type Player } from '@/lib/model';
 import { download } from '@/lib/exports';
 
 export default function SettingsView() {
@@ -13,7 +13,7 @@ export default function SettingsView() {
   const [role, setRole] = useState<'staff' | 'admin'>('staff');
   const w = weights(s, g), tot = CATS.reduce((a, [k]) => a + w[k], 0);
 
-  const setTarget = (grp: Grp, k: 'n' | 'st', v: number) => st.saveSettings({ targets: { ...(s?.targets || {}), [grp]: { ...target(s, grp), [k]: Math.max(1, v || 1) } } });
+  const setTarget = (grp: (typeof ROSTER_GRPS)[number], k: 'n' | 'st', v: number) => st.saveSettings({ targets: { ...(s?.targets || {}), [grp]: { ...target(s, grp), [k]: Math.max(1, v || 1) } } });
   const setWeight = (k: string, v: number) => st.saveSettings({ weights: { ...(s?.weights || {}), [g]: { ...w, [k]: v } } });
   const resetWeights = () => { const ws = { ...(s?.weights || {}) }; delete ws[g]; st.saveSettings({ weights: ws }); };
 
@@ -50,7 +50,7 @@ export default function SettingsView() {
           <table>
             <thead><tr><th>Group</th><th className="num">Target</th><th className="num">Starters</th></tr></thead>
             <tbody>
-              {GRPS.map(x => {
+              {ROSTER_GRPS.map(x => {
                 const t = target(s, x);
                 return (
                   <tr key={x}><td>{GN[x]}</td>

@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { CLASS_COLORS, GN, GRPS, STATUSES, isLeaving, need, target, type Grp } from '@/lib/model';
+import { CLASS_COLORS, GN, GRPS, ROSTER_GRPS, STATUSES, isLeaving, need, target, type Grp } from '@/lib/model';
 import { Empty, Fig, LevelChip, Meter, levelColor } from './ui';
 
 export const RiskToggle = () => {
@@ -18,18 +18,18 @@ export default function Roster() {
   const [grp, setGrp] = useState<Grp | 'All'>('QB');
   const [q, setQ] = useState('');
   const { players, prospects, settings, riskMode } = st;
-  const ns = useMemo(() => GRPS.map(g => need(g, players, prospects, settings, riskMode)), [players, prospects, settings, riskMode]);
+  const ns = useMemo(() => ROSTER_GRPS.map(g => need(g, players, prospects, settings, riskMode)), [players, prospects, settings, riskMode]);
   if (!players.length) return <Empty title="The roster is empty" sub="Run supabase/seed.sql or import a roster CSV in Settings." />;
 
   const crit = ns.filter(n => n.lvl === 'Critical');
   const starters = players.filter(p => p.depth === 1).length;
-  const startersTarget = GRPS.reduce((a, g) => a + target(settings, g).st, 0);
+  const startersTarget = ROSTER_GRPS.reduce((a, g) => a + target(settings, g).st, 0);
   const next = (settings?.season || 2026) + 1;
   const ql = q.toLowerCase();
   const list = players
     .filter(p => (grp === 'All' || p.grp === grp) && (!q || `${p.name} ${p.num} ${p.home} ${p.hs} ${p.prev}`.toLowerCase().includes(ql)))
     .sort((a, b) => (a.depth || 9) - (b.depth || 9) || a.num - b.num);
-  const n = grp !== 'All' ? ns.find(x => x.g === grp)! : null;
+  const n = grp !== 'All' ? ns.find(x => x.g === grp) || null : null;
   const ro = !st.canEdit;
 
   return (
