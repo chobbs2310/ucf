@@ -9,7 +9,7 @@ const body = Barlow({ subsets: ['latin'], weight: ['400', '500', '600'], variabl
 const head = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-head' });
 
 export const metadata: Metadata = {
-  title: 'Gridiron IQ',
+  title: 'TwoDeep',
   description: 'Player personnel and roster intelligence: roster needs, prospect evaluation, recruiting operations and NFL scout coordination.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

@@ -27,7 +27,7 @@ export default function Login() {
     <section className="login">
       <h1>Staff sign in</h1>
       {sent ? (
-        <p className="lede">Check <b>{email}</b> for a sign-in link. It opens Gridiron IQ signed in on this device.</p>
+        <p className="lede">Check <b>{email}</b> for a sign-in link. It opens TwoDeep signed in on this device.</p>
       ) : (
         <form onSubmit={submit}>
           <p className="lede" style={{ margin: 0 }}>We’ll email you a one-time sign-in link. No password needed.</p>

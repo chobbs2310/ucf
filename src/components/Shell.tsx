@@ -25,14 +25,14 @@ export default function Shell({ children }: { children: ReactNode }) {
   else if (!st.canEdit && !demo) {
     body = st.session
       ? <Empty title="You’re signed in, but not on the staff list" sub={`${st.session.user.email} doesn’t have access yet. Ask an admin to add this email under Settings → Staff access.`} />
-      : <section className="band login" style={{ margin: '0 auto' }}><h1>Staff sign-in required</h1><p className="lede">Gridiron IQ holds confidential personnel evaluations.</p><p><Link className="btnlink p" href="/login">Sign in</Link></p></section>;
+      : <section className="band login" style={{ margin: '0 auto' }}><h1>Staff sign-in required</h1><p className="lede">TwoDeep holds confidential personnel evaluations.</p><p><Link className="btnlink p" href="/login">Sign in</Link></p></section>;
   }
 
   return (
     <>
       <header className="top">
         <div className="brand">
-          <div><b>GRIDIRON IQ</b> <span className="sub">{team} personnel workspace</span></div>
+          <div><b>TWODEEP</b> <span className="sub">{team} personnel workspace</span></div>
           <div className="navuser">
             {st.session ? (<><span>{st.session.user.email}{st.isAdmin ? ' · admin' : st.canEdit ? '' : ' · read only'}</span><button onClick={st.signOut}>Sign out</button></>)
               : !isLogin && <Link className="btnlink ghost" href="/login">Staff sign in</Link>}
@@ -52,7 +52,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       {st.sheet && <ProspectSheet key={st.sheet.id || 'new'} />}
       {st.toast && <div className="toast" role="status" style={{ display: 'block' }}>{st.toast.msg}</div>}
       <footer>
-        Gridiron IQ, an independent project; not an official product of any university or NFL club. Roster facts come from public sources as noted on each record.
+        TwoDeep, an independent project; not an official product of any university or NFL club. Roster facts come from public sources as noted on each record.
         Eligibility is estimated from listed class; verify with compliance. Grades and notes are the staff’s own.
       </footer>
     </>

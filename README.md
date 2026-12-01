@@ -1,6 +1,6 @@
-# Gridiron IQ
+# TwoDeep
 
-**Player personnel and roster intelligence for a college football staff.** Gridiron IQ turns the roster into a live picture of next season's needs. It ranks prospects against those needs on one consistent rubric and keeps recruiting and NFL-scout logistics in one place. The whole staff works from the same live data.
+**Player personnel and roster intelligence for a college football staff.** TwoDeep turns the roster into a live picture of next season's needs. It ranks prospects against those needs on one consistent rubric and keeps recruiting and NFL-scout logistics in one place. The whole staff works from the same live data.
 
 Built with Next.js, Supabase (Postgres, auth and realtime) and Vercel.
 
@@ -82,4 +82,4 @@ All analytics live in `lib/model.ts` as pure functions, so the scoring logic is 
 - **Eligibility:** estimated from listed class. Seniors listed without a redshirt are marked **verify** because they may have a year left. Confirm with compliance.
 - **Grades:** all evaluations are blank by design. Every grade in the app is entered by staff.
 
-Gridiron IQ is an independent project. It isn't an official product of, or endorsed by, UCF or any NFL club, and it contains no confidential information from any organization.
+TwoDeep is an independent project. It isn't an official product of, or endorsed by, UCF or any NFL club, and it contains no confidential information from any organization.

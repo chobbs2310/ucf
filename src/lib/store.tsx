@@ -83,7 +83,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!sb) return;
     loadAll();
-    const ch = sb.channel('gridiron-live');
+    const ch = sb.channel('twodeep-live');
     for (const t of TABLES) {
       ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => {
         clearTimeout(timers.current[t]);

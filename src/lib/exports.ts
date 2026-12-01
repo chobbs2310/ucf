@@ -27,7 +27,7 @@ async function pdf(filename: string, title: string, sub: string, blocks: Block[]
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
-    doc.text(`Gridiron IQ · ${team} · independent work product, not an official team document · ${today()} · ${i}/${pages}`, L, 770);
+    doc.text(`TwoDeep · ${team} · independent work product, not an official team document · ${today()} · ${i}/${pages}`, L, 770);
   }
   download(filename, doc.output('blob'));
 }
@@ -49,7 +49,7 @@ export function needsPdf(players: Player[], prospects: Prospect[], s: Settings |
   const ns = GRPS.map(g => need(g, players, prospects, s, risk)).sort((a, b) => b.score - a.score);
   const crit = ns.filter(n => n.lvl === 'Critical');
   const next = (s?.season || 2026) + 1;
-  return pdf(`${next}_roster_needs.pdf`, `${next} Roster Needs Assessment`, `${s?.team_name || ''} · prepared with Gridiron IQ · ${fmtDate(today())}`, [
+  return pdf(`${next}_roster_needs.pdf`, `${next} Roster Needs Assessment`, `${s?.team_name || ''} · prepared with TwoDeep · ${fmtDate(today())}`, [
     { h: 'Bottom line', t: `${crit.map(n => GN[n.g]).join(', ') || 'No group'} ${crit.length === 1 ? 'is' : 'are'} critical. ${players.filter(p => isLeaving(p, risk)).length} of ${players.length} rostered players project to depart; ${prospects.filter(p => INCOMING.includes(p.stage)).length} commits are incoming.` },
     ...ns.map(n => ({
       h: `${GN[n.g]}: ${n.lvl} (${n.score})`,

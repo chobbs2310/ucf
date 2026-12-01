@@ -1,4 +1,4 @@
--- Gridiron IQ database schema
+-- TwoDeep database schema
 -- Run this once in Supabase: SQL Editor -> New query -> paste -> Run.
 
 create extension if not exists pgcrypto;

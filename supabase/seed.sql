@@ -1,4 +1,4 @@
--- Gridiron IQ seed data: 2026 UCF roster (ucfknights.com) and 2027 verbal commits (ESPN), as of Nov 30, 2026.
+-- TwoDeep seed data: 2026 UCF roster (ucfknights.com) and 2027 verbal commits (ESPN), as of Nov 30, 2026.
 -- Run after schema.sql. Safe to re-run: existing rows are left untouched.
 
 insert into public.players (id,num,name,pos,grp,cls,ht,wt,home,hs,prev,elig_left,depth,status,leave_risk,draft_interest,verify,note) values
